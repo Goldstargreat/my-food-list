@@ -32,20 +32,18 @@ function App() { // App 이라는 화면 부품(컴포넌트)를 만들어요
   const [menu, setMenu] = useState("");
   const [review, setReview] = useState("");
   const [location, setLocation] = useState("");
-const [foods, setFoods] = useState(() => {
-  const saved = localStorage.getItem("foods");
-  if (saved) {
-    return JSON.parse(saved);
-  }
-  return initialFoods;
-});
 
-  useEffect(() => {
+  const [foods, setFoods] = useState([]);
+
+useEffect(() => {
   document.title = "맛집 " + foods.length + "곳";
 }, [foods]);
+
 useEffect(() => {
-  localStorage.setItem("foods", JSON.stringify(foods));
-}, [foods]);
+  fetch("http://localhost:8081/foods")
+    .then((res) => res.json())
+    .then((data) => setFoods(data));
+}, []);
 
  const addFood = () => {
   setFoods([...foods, { id: Date.now(), name: name, menu: menu, review: review, location: location }]);
@@ -84,7 +82,7 @@ useEffect(() => {
         placeholder="장소"
       />
       <p>입력 중: {name} / {menu}</p>
-      <button onClick={addFood}>추가</button>
+     <button onClick={addFood} disabled={name.trim() === "" || menu.trim() === ""}>추가</button>
       {foods.map((food) => (
         <Card key={food.id} name={food.name} menu={food.menu} review={food.review} location={food.location} onDelete={() => deleteFood(food.id)} />
       ))}
