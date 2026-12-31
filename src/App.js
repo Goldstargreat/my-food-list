@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import "./App.css";
 
 function Card(props) { // Card가 받은 값들이 담긴 상자에요
   const [likes, setLikes] = useState(0);
   return (
-    <div>
+    <div className="card">
       <h2>{props.name}</h2>
       {/* 상자에서 name을 꺼내요 */}
       <p>대표 메뉴: {props.menu}</p>
@@ -11,12 +12,12 @@ function Card(props) { // Card가 받은 값들이 담긴 상자에요
       <p>Location: {props.location}</p>
       <button onClick={() => setLikes(likes + 1)}>
         좋아요 {likes}</button>
-        <button onClick={() =>
-          setLikes(likes - 1)}
-            disabled={likes === 0}>
-          취소
-        </button>
-        <button onClick={props.onDelete}>삭제</button>
+      <button onClick={() =>
+        setLikes(likes - 1)}
+        disabled={likes === 0}>
+        취소
+      </button>
+      <button onClick={props.onDelete}>삭제</button>
     </div>
   );
 } // 사용자가 직접 만든 부품은 첫 글자를 대문자로 써야한다. 
@@ -29,35 +30,48 @@ const initialFoods = [
 function App() { // App 이라는 화면 부품(컴포넌트)를 만들어요
   const [name, setName] = useState("");
   const [menu, setMenu] = useState("");
-  const [foods, setFoods] = useState(initialFoods);
+const [foods, setFoods] = useState(() => {
+  const saved = localStorage.getItem("foods");
+  if (saved) {
+    return JSON.parse(saved);
+  }
+  return initialFoods;
+});
 
-const addFood = () => {
-  setFoods([...foods, { id: Date.now(), name: name, menu: menu }]);
-setName( "" );
-setMenu( "");
-};
-const deleteFood = (id) => {
-  setFoods(foods.filter((food) => food.id !== id));
-};
+  useEffect(() => {
+  document.title = "맛집 " + foods.length + "곳";
+}, [foods]);
+useEffect(() => {
+  localStorage.setItem("foods", JSON.stringify(foods));
+}, [foods]);
+
+  const addFood = () => {
+    setFoods([...foods, { id: Date.now(), name: name, menu: menu }]);
+    setName("");
+    setMenu("");
+  };
+  const deleteFood = (id) => {
+    setFoods(foods.filter((food) => food.id !== id));
+  };
 
   return ( // 이 안에 적힌 것이 화면에 나와요 
-    <div>
+    <div className="app">
       <h1>나의 맛집 목록</h1>
       <input
-  value={name}
-  onChange={(e) => setName(e.target.value)}
-  placeholder="가게 이름"
-/>
-     <input
-  value={menu}
-  onChange={(e) => setMenu(e.target.value)}
-  placeholder="대표 메뉴"
-/>
-<p>입력 중: {name} / {menu}</p>
-<button onClick={addFood}>추가</button>
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="가게 이름"
+      />
+      <input
+        value={menu}
+        onChange={(e) => setMenu(e.target.value)}
+        placeholder="대표 메뉴"
+      />
+      <p>입력 중: {name} / {menu}</p>
+      <button onClick={addFood}>추가</button>
       {foods.map((food) => (
-  <Card key={food.id} name={food.name} menu={food.menu} review={food.review} location={food.location} onDelete={() => deleteFood(food.id)} />
-))}
+        <Card key={food.id} name={food.name} menu={food.menu} review={food.review} location={food.location} onDelete={() => deleteFood(food.id)} />
+      ))}
     </div>
   );
 }
