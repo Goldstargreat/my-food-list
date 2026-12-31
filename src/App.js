@@ -30,6 +30,8 @@ const initialFoods = [
 function App() { // App 이라는 화면 부품(컴포넌트)를 만들어요
   const [name, setName] = useState("");
   const [menu, setMenu] = useState("");
+  const [review, setReview] = useState("");
+  const [location, setLocation] = useState("");
 const [foods, setFoods] = useState(() => {
   const saved = localStorage.getItem("foods");
   if (saved) {
@@ -45,11 +47,13 @@ useEffect(() => {
   localStorage.setItem("foods", JSON.stringify(foods));
 }, [foods]);
 
-  const addFood = () => {
-    setFoods([...foods, { id: Date.now(), name: name, menu: menu }]);
-    setName("");
-    setMenu("");
-  };
+ const addFood = () => {
+  setFoods([...foods, { id: Date.now(), name: name, menu: menu, review: review, location: location }]);
+  setName("");
+  setMenu("");
+  setReview("");
+  setLocation("");
+};
   const deleteFood = (id) => {
     setFoods(foods.filter((food) => food.id !== id));
   };
@@ -66,6 +70,18 @@ useEffect(() => {
         value={menu}
         onChange={(e) => setMenu(e.target.value)}
         placeholder="대표 메뉴"
+      />
+      <input
+        value={review}
+        onChange={(e) =>
+          setReview(e.target.value)}
+        placeholder="한줄평"
+      />
+       <input
+        value={location}
+        onChange={(e) =>
+          setLocation(e.target.value)}
+        placeholder="장소"
       />
       <p>입력 중: {name} / {menu}</p>
       <button onClick={addFood}>추가</button>
